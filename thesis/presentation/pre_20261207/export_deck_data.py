@@ -70,6 +70,28 @@ def mix():
     return out
 
 
+DAY = "2025-05-13"  # 電力の仕組みの説明に使う日（太陽光が多い春の平日。8〜14時は価格が下限）
+
+
+def day_profile():
+    """北海道エリアの1日の実績（1時間ごと、万kW と 円/kWh）。出所は北電NW のエリア需給実績と JEPX。"""
+    P = pd.read_csv(os.path.join(PROC, "hokkaido_hourly_panel.csv"), parse_dates=["ts"])
+    x = P[P["ts"].dt.strftime("%Y-%m-%d") == DAY].sort_values("ts")
+    mw = lambda s: [r(v / 10, 1) for v in s]  # MW → 万kW
+    return {
+        "date": DAY,
+        "hours": [int(t.hour) for t in x["ts"]],
+        "demand": mw(x["demand"]),
+        "hydro_etc": mw(x["hydro"] + x["geothermal"] + x["biomass"] + x["nuclear"]),
+        "wind": mw(x["wind"]),
+        "solar": mw(x["solar"]),
+        "thermal": mw(x["thermal"]),
+        # 揚水・本州との連系・蓄電池の差し引き。＋は発電・受電、−はくみ上げ・送電
+        "pump_link": mw(x["pumped"] + x["interconn"] + x["battery"].fillna(0)),
+        "price": [r(v) for v in x["p_hokkaido"]],
+    }
+
+
 ROBUST = [  # (前提, スポット回収, 燃料費入札, 区分)。提出版の表C.1（2040年度の設置量、万kW）
     ("基準シナリオ", 202.1, 132.7, "基準"),
     ("東北の価格が北海道の再エネに連動", 368.4, 207.7, "需給と価格"),
@@ -93,6 +115,7 @@ if __name__ == "__main__":
         "hourly": hourly(),
         "path": path(),
         "mix": mix(),
+        "day": day_profile(),
         "robust": [{"label": a, "spot": b, "fuel": c, "group": d} for a, b, c, d in ROBUST],
     }
     with open(os.path.join(HERE, "deck_data.json"), "w", encoding="utf-8") as f:

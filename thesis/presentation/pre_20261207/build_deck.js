@@ -146,6 +146,10 @@ const AXIS = {
   valGridLine: { color: HEX.grid, size: 1 }, catGridLine: { style: "none" },
   showLegend: false, showTitle: false, lang: JA,
 };
+// 表の書式
+const TBL = { fontSize: 18, color: C.text1, border: { type: "solid", pt: 0.75, color: HEX.grid }, valign: "middle", margin: [4, 8, 4, 8], lang: JA };
+const th = (t, o = {}) => ({ text: t, options: { bold: true, fill: { color: HEX.card }, lang: JA, ...o } });
+const td = (t, o = {}) => ({ text: t, options: { lang: JA, ...o } });
 // 図の中の点の位置（インチ）。frame は図の枠、layout は描画域の比率
 function plotBox(fr, lay) {
   return { L: fr.x + lay.x * fr.w, T: fr.y + lay.y * fr.h, W: lay.w * fr.w, H: lay.h * fr.h };
@@ -171,26 +175,18 @@ pres.addSection({ title: "本編" });
 {
   const s = newSlide("本文", "本編");
   head(s, "1　背景", "再エネが増えると、火力発電は収入不足になる",
-    "出所）北海道電力ネットワーク、OCCTO 供給計画、第7次エネルギー基本計画。時間数は筆者の計算（基準シナリオ）");
-  const cw = 3.85, gap = (CW - 3 * cw) / 2, y = TOP + 0.1, h = 2.35;
-  const tiles = [
-    ["太陽光・風力の設備", "1,313", "万kW", "2040年度。2025年度末は380万kW"],
-    ["価格が下限になる時間", "2,897", "時間", "2040年度の年間。2026年度は335時間"],
-    ["系統用蓄電池の契約申込", "238", "万kW", "導入がほぼ確定しているのは98.8万kW"],
-  ];
-  tiles.forEach(([lab, num, unit, sub], i) => {
-    const x = ML + i * (cw + gap);
-    card(s, x, y, cw, h, `数字${i + 1}`);
-    text(s, lab, { x: x + 0.25, y: y + 0.22, w: cw - 0.5, h: 0.4, fontSize: 20, bold: true });
-    s.addText([{ text: num, options: { fontSize: 54, bold: true, lang: JA } }, { text: " " + unit, options: { fontSize: 24, lang: JA } }],
-      { isTextBox: true, x: x + 0.25, y: y + 0.72, w: cw - 0.5, h: 0.85, margin: 0, color: C.text1, valign: "middle" });
-    text(s, sub, { x: x + 0.25, y: y + 1.62, w: cw - 0.5, h: 0.6, fontSize: 18, color: C.text2 });
-  });
-  const y2 = y + h + 0.45;
+    "出所）北海道電力ネットワーク、OCCTO、第7次エネルギー基本計画。下限は0.01円/kWh。時間数は筆者の計算");
+  const R = { align: "right" };
+  s.addTable([
+    [th("北海道の変化"), th("足元", R), th("2040年度", R)],
+    [td("太陽光・風力の設備"), td("380万kW（2025年度末）", R), td("1,313万kW", R)],
+    [td("価格が下限になる時間"), td("335時間/年（2026年度）", R), td("2,897時間/年", R)],
+  ], { x: ML, y: TOP + 0.1, w: CW, colW: [4.0, 4.7, CW - 8.7], ...TBL, fontSize: 20, rowH: 0.55 });
   paras(s, [
-    [["火力発電　", "k"], "止められない号機は、価格が燃料費を下回る時間も運転し、", ["運転損失", "b"], "を出す"],
+    [["火力発電　", "k"], "止められない号機は、価格が燃料費を下回る時間も運転し、", ["運転損失", "b"], "を出す。固定費も賄えなくなる"],
     [["蓄電池　", "k"], "安い時間に充電し、高い時間に放電して、価格差（値差収益）で稼ぐ"],
-  ], { x: ML, y: y2, w: CW, h: 1.5, fontSize: 22 }, 14);
+    [["蓄電池の申込　", "k"], "契約申込は238万kW（2026年9月末）。導入がほぼ確定しているのは98.8万kW"],
+  ], { x: ML, y: TOP + 2.45, w: CW, h: 2.4, fontSize: 22 }, 16);
   s.addNotes(`（約60秒）
 北海道では、太陽光と風力が2040年度までに現在の約3.5倍に増える見通しです。再エネは燃料費がかからないので、増えるほど卸売価格の安い時間が増えます。価格が下限の0.01円になる時間は、年335時間から約2,900時間に増えます。
 このとき火力発電のうち、系統の安定のために止められない号機は、価格が燃料費を下回る時間にも運転を続けるので、損失が出ます。これを運転損失と呼びます。
@@ -339,8 +335,8 @@ pres.addSection({ title: "本編" });
   head(s, "6　結果1：導入量", "2040年度の普及均衡点は、回収方法で約1.5倍違う",
     "注）基準シナリオ。薄い灰色の線は既設とLTDA（長期脱炭素電源オークション）の落札分の導入の経路。筆者の計算");
   const P0 = D.path;
-  const fr = { x: ML, y: TOP + 0.1, w: 7.9, h: 4.95 };
-  const lay = { x: 0.1, y: 0.08, w: 0.66, h: 0.8 };
+  const fr = { x: ML, y: TOP + 0.1, w: 7.4, h: 4.95 };
+  const lay = { x: 0.1, y: 0.08, w: 0.65, h: 0.8 };
   const YMAX = 250;
   const labels = P0.years.map((y) => ([2026, 2030, 2035, 2040].includes(y) ? String(y) : ""));
   s.addChart(pres.charts.LINE, [
@@ -358,14 +354,13 @@ pres.addSection({ title: "本編" });
   label(s, [["スポット回収", "k"]], P.L + P.W + 0.12, yv(P0.spot[last]) - 0.18, 1.7);
   label(s, [["燃料費入札", "k"]], P.L + P.W + 0.12, yv(P0.fuel[last]) - 0.18, 1.7);
   label(s, [["既設＋LTDA", "g"]], P.L + P.W + 0.12, yv(P0.stock[last]) - 0.12, 1.7);
-  // 右の数字
-  const tx = fr.x + fr.w + 0.4, tw = W - ML - tx;
-  text(s, "スポット回収", { x: tx, y: TOP + 0.2, w: tw, h: 0.4, fontSize: 20 });
-  s.addText([{ text: "202", options: { fontSize: 54, bold: true, color: C.accent1, lang: JA } }, { text: " 万kW", options: { fontSize: 24, lang: JA } }], { isTextBox: true, x: tx, y: TOP + 0.6, w: tw, h: 0.85, margin: 0, color: C.text1 });
-  text(s, "燃料費入札", { x: tx, y: TOP + 1.65, w: tw, h: 0.4, fontSize: 20 });
-  s.addText([{ text: "133", options: { fontSize: 54, bold: true, color: C.text1, lang: JA } }, { text: " 万kW", options: { fontSize: 24, lang: JA } }], { isTextBox: true, x: tx, y: TOP + 2.05, w: tw, h: 0.85, margin: 0, color: C.text1 });
-  text(s, [["差は約69万kW", "k"], ["", "br"], "（約1.5倍）"], { x: tx, y: TOP + 3.1, w: tw, h: 0.85, fontSize: 22 });
-  text(s, "既設＋LTDA（98.8万kW）を超えるのは2038年度（燃料費入札は2039年度）", { x: tx, y: TOP + 4.1, w: tw, h: 1.0, fontSize: 18, color: C.text2 });
+  // 右の説明
+  const tx = fr.x + fr.w + 0.35, tw = W - ML - tx;
+  bullets(s, [
+    ["2040年度の普及均衡点は、スポット回収で", ["202万kW", "b"], "、燃料費入札で133万kW。差は約69万kW（約1.5倍）"],
+    ["どちらも2036年度から増える。再エネの導入が加速して値幅が広がり、建設費も下がるため"],
+    ["既設＋LTDA（98.8万kW）を超えるのは、スポット回収で2038年度、燃料費入札で2039年度"],
+  ], { x: tx, y: TOP + 0.3, w: tw, h: 4.7, fontSize: 20 }, 18);
   s.addNotes(`（約60秒）
 主な結果です。この図は、普及均衡点の2040年度までの経路です。横軸は年度、縦軸は導入量で、単位は万kWです。青がスポット回収、濃い灰色が燃料費入札、薄い灰色の線は既設と長期脱炭素電源オークションで落札された蓄電池の合計です。
 2040年度の普及均衡点は、スポット回収で202万kW、燃料費入札で133万kWで、差は約69万kWです。
@@ -519,9 +514,6 @@ Aはスポット回収です。Bは、上乗せの代わりに火力にkWあた�
 
 // =================================================================== 補足
 pres.addSection({ title: "補足" });
-const TBL = { fontSize: 18, color: C.text1, border: { type: "solid", pt: 0.75, color: HEX.grid }, valign: "middle", margin: [4, 8, 4, 8], lang: JA };
-const th = (t, o = {}) => ({ text: t, options: { bold: true, fill: { color: HEX.card }, lang: JA, ...o } });
-const td = (t, o = {}) => ({ text: t, options: { lang: JA, ...o } });
 
 // ---------------------------------------------------------------- 補足1 用語
 {
@@ -546,24 +538,18 @@ const td = (t, o = {}) => ({ text: t, options: { lang: JA, ...o } });
   const s = newSlide("補足", "補足");
   head(s, "補足2", "上乗せの大半は、運転損失の回収にあてられる",
     "注）2040年度、基準シナリオ。金額はモデルの尺度（実際の円はおよそ1/0.797倍）。筆者の計算");
-  const tiles = [
-    ["火力の必要粗利", "84", "億円/年", "スポットから得る必要のある粗利"],
-    ["マストランの損失", "214", "億円/年", "必要粗利の約2.5倍"],
-    ["上乗せで回収する額", "190", "億円/年", "必要粗利 − 上乗せ前の粗利"],
-    ["上乗せ", "4.43", "円/kWh", "2030〜35年度は1.2〜1.3円"],
-  ];
-  const cw = (CW - 3 * 0.3) / 4;
-  tiles.forEach(([lab, num, unit, sub], i) => {
-    const x = ML + i * (cw + 0.3), y = TOP + 0.1;
-    card(s, x, y, cw, 2.3, `数字${i + 1}`);
-    text(s, [[lab, "k"]], { x: x + 0.2, y: y + 0.2, w: cw - 0.4, h: 0.4, fontSize: 18 });
-    s.addText([{ text: num, options: { fontSize: 44, bold: true, lang: JA } }, { text: " " + unit, options: { fontSize: 18, lang: JA } }], { isTextBox: true, x: x + 0.2, y: y + 0.7, w: cw - 0.4, h: 0.75, margin: 0, color: C.text1 });
-    text(s, sub, { x: x + 0.2, y: y + 1.5, w: cw - 0.4, h: 0.7, fontSize: 16, color: C.text2 });
-  });
+  const R = { align: "right" };
+  s.addTable([
+    [th("項目（2040年度）"), th("値", R), th("説明")],
+    [td("火力の必要粗利"), td("84億円/年", R), td("火力がスポット市場から得る必要のある粗利")],
+    [td("マストランの損失"), td("214億円/年", R), td("上乗せ前の価格で測った損失。必要粗利の約2.5倍")],
+    [td("上乗せで回収する額"), td("190億円/年", R), td("必要粗利 − 上乗せ前の粗利")],
+    [td("上乗せ"), td("4.43円/kWh", R), td("2030〜35年度は1.2〜1.3円/kWh")],
+  ], { x: ML, y: TOP + 0.1, w: CW, colW: [3.4, 2.3, CW - 5.7], ...TBL, rowH: 0.5 });
   paras(s, [
     ["下限価格の時間は 335（2026年度）→ 2,897時間/年（2040年度）。マストランの損失で上乗せ前の粗利が負になるため、回収する額は必要粗利を大きく上回る"],
     ["値差収益（蓄電池100万kW）：燃料費入札 6,520 → スポット回収 8,879 円/kW-年"],
-  ], { x: ML, y: TOP + 2.75, w: CW, h: 2.0, fontSize: 20 }, 14);
+  ], { x: ML, y: TOP + 3.0, w: CW, h: 2.0, fontSize: 20 }, 14);
   s.addNotes("（質疑用）上乗せが大きい理由を聞かれたときに使う。必要粗利は足元の総収入から容量収入を引いた額で、2032年度以降は83.8億円。");
 }
 
@@ -667,6 +653,14 @@ for (const [no, group, title] of [[6, "需給と価格", "頑健性：需給と�
   xml = xml.replace(/<a:ea typeface=""\/>/g, `<a:ea typeface="${FONT}"/>`)
     .replace(/<a:font script="Jpan" typeface="[^"]*"\/>/g, `<a:font script="Jpan" typeface="${FONT}"/>`);
   zip.file(part, xml);
+  // pptxgenjs は、書式の違う文字が並ぶ段落で、2つ目以降の文字の前にも段落の書式（<a:pPr>）を書く。
+  // 段落の書式は段落の先頭に1つだけ置けるので、文字の後ろにあるものを取り除く
+  for (const name of Object.keys(zip.files)) {
+    if (!/^ppt\/slides\/slide\d+\.xml$/.test(name)) continue;
+    const x0 = await zip.file(name).async("string");
+    const x1 = x0.replace(/(<\/a:r>|<a:br\/>|<a:br>[\s\S]*?<\/a:br>)<a:pPr\b[^>]*?(?:\/>|>[\s\S]*?<\/a:pPr>)/g, "$1");
+    if (x1 !== x0) zip.file(name, x1);
+  }
   // フォルダの項目を除いて書き直す（クラウドで開けなくなることがあるため）
   const clean = new JSZip();
   for (const name of Object.keys(zip.files)) {

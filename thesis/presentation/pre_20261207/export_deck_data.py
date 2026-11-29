@@ -92,6 +92,18 @@ def day_profile():
     }
 
 
+def basic_stats():
+    """FY2023〜25 の1時間ごとの実績の基本統計量（需要・出力は万kW、価格は円/kWh）。"""
+    P = pd.read_csv(os.path.join(PROC, "hokkaido_hourly_panel.csv"))
+    x = P[P["fy"].isin([2023, 2024, 2025])]
+    rows = []
+    for col, name, div in (("demand", "需要（万kW）", 10), ("solar", "太陽光（万kW）", 10), ("wind", "風力（万kW）", 10),
+                           ("thermal", "火力（万kW）", 10), ("p_hokkaido", "北海道の価格（円/kWh）", 1), ("p_tohoku", "東北の価格（円/kWh）", 1)):
+        s = x[col] / div
+        rows.append({"name": name, "mean": r(s.mean(), 1), "sd": r(s.std(), 1), "min": r(s.min(), 1), "max": r(s.max(), 1)})
+    return {"n": int(len(x)), "rows": rows}
+
+
 ROBUST = [  # (前提, スポット回収, 燃料費入札, 区分)。提出版の表C.1（2040年度の設置量、万kW）
     ("基準シナリオ", 202.1, 132.7, "基準"),
     ("東北の価格が北海道の再エネに連動", 368.4, 207.7, "需給と価格"),
@@ -116,6 +128,7 @@ if __name__ == "__main__":
         "path": path(),
         "mix": mix(),
         "day": day_profile(),
+        "stats": basic_stats(),
         "robust": [{"label": a, "spot": b, "fuel": c, "group": d} for a, b, c, d in ROBUST],
     }
     with open(os.path.join(HERE, "deck_data.json"), "w", encoding="utf-8") as f:

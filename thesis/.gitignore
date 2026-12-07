@@ -1,0 +1,6 @@
+# Python のキャッシュ
+__pycache__/
+*.pyc
+
+# 計算の途中の記録とキャッシュ（スクリプトで作り直せる。model/data.py と analysis/102 を参照）
+data/interim/

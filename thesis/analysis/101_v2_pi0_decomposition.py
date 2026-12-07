@@ -68,7 +68,7 @@ if __name__ == "__main__":
     cal = SM.calibration("commit", None)
     t0 = time.time()
     G, SH = [], []
-    for base_y, y in ((2029, 2035), (2035, 2040)):
+    for base_y, y in ((2029, 2035), (2035, 2040), (2029, 2030), (2032, 2033)):     # 後の2つは、均衡点が0に戻る年度（2030、2033）の前後
         for std in (True, False):
             rows = [job(base_y, y, std, dict(zip(FACTORS, map(bool, S))), cal) for S in itertools.product((0, 1), repeat=len(FACTORS))]
             D = pd.DataFrame(rows)
